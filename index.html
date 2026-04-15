@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>PróLab — Sistema de Triagem de Leads</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--p:#00594C;--pl:#007A68;--pd:#003D34;--ac:#00B4A0;--al:#00D4BC;--go:#D4A843;--w:#fff;--ow:#F7FAF9;--g1:#EEF2F1;--g2:#D5DCDA;--g4:#8A9E99;--g6:#4A5E59;--g8:#1A2E29;--ca:#00594C;--cb:#D4A843;--cc:#B85C38;--dn:#C0392B;--radius:12px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(165deg,var(--ow),#E8F0EE 50%,var(--g1));min-height:100vh;color:var(--g8);-webkit-font-smoothing:antialiased}
+.hide{display:none!important}
+
+/* ─── LOGIN ─── */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{background:var(--w);border-radius:24px;padding:40px 32px;max-width:400px;width:100%;box-shadow:0 8px 40px rgba(0,89,76,.12);text-align:center}
+.login-logo{width:56px;height:56px;border-radius:14px;background:linear-gradient(135deg,var(--pd),var(--pl));display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;color:var(--w)}
+.login-title{font-size:22px;font-weight:800;color:var(--g8);margin-bottom:4px}
+.login-sub{font-size:13px;color:var(--g4);margin-bottom:28px}
+.login-field{text-align:left;margin-bottom:16px}
+.login-field label{display:block;font-size:12px;font-weight:600;color:var(--g6);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.login-field input{width:100%;padding:14px 16px;border-radius:var(--radius);border:1.5px solid var(--g2);font-size:15px;font-family:inherit;outline:none;transition:border .2s}
+.login-field input:focus{border-color:var(--ac)}
+.login-error{color:var(--dn);font-size:13px;margin-bottom:12px;min-height:20px}
+
+/* ─── LAYOUT ─── */
+.header{background:linear-gradient(135deg,var(--pd),var(--p) 60%,var(--pl));padding:16px;color:#fff;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.header-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.h-logo{display:flex;align-items:center;gap:10px}
+.h-icon{width:36px;height:36px;border-radius:9px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:18px}
+.h-title{font-size:16px;font-weight:800}
+.h-sub{font-size:9px;opacity:.75;letter-spacing:1.5px;text-transform:uppercase}
+.h-right{display:flex;align-items:center;gap:6px}
+.h-user{font-size:12px;opacity:.85;text-align:right;line-height:1.3}
+.h-user strong{display:block;font-weight:700;opacity:1}
+.nav-btn{padding:7px 12px;border-radius:8px;border:1.5px solid transparent;background:rgba(255,255,255,.06);color:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.nav-btn.on{border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.15)}
+.nav-btn.logout{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.container{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+
+/* ─── CARDS ─── */
+.card{background:var(--w);border-radius:16px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:14px}
+.card-tip{background:rgba(0,180,160,.06);border-radius:var(--radius);padding:13px 16px;border:1px solid rgba(0,180,160,.12);margin-bottom:14px}
+.card-tip-title{font-size:13px;color:var(--p);font-weight:700;margin-bottom:3px}
+.card-tip-desc{font-size:12.5px;color:var(--g6);line-height:1.5}
+
+/* ─── FORM ─── */
+.inp{width:100%;padding:12px 14px;border-radius:10px;border:1.5px solid var(--g2);font-size:14px;color:var(--g8);background:var(--w);outline:none;font-family:inherit;transition:border .2s}
+.inp:focus{border-color:var(--ac)}
+select.inp{cursor:pointer;appearance:auto}
+textarea.inp{min-height:70px;resize:vertical}
+.lbl{display:block;font-size:12.5px;font-weight:600;color:var(--g8);margin-bottom:5px}
+.req{color:var(--dn)}
+.fld{margin-bottom:13px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.section-title{font-size:15px;font-weight:700;color:var(--g8);margin-bottom:14px}
+
+/* ─── OPTION CARDS (diagnostic) ─── */
+.opt-group{display:flex;flex-direction:column;gap:8px}
+.opt-card{padding:14px 16px;border-radius:var(--radius);border:1.5px solid var(--g2);cursor:pointer;transition:all .18s;display:flex;align-items:flex-start;gap:12px;background:var(--w)}
+.opt-card:hover{border-color:var(--ac);box-shadow:0 2px 8px rgba(0,180,160,.08)}
+.opt-card.sel{border-color:var(--p);background:rgba(0,89,76,.04);box-shadow:0 2px 12px rgba(0,89,76,.1)}
+.opt-emoji{font-size:22px;flex-shrink:0;margin-top:1px}
+.opt-text{flex:1}
+.opt-title{font-size:14px;font-weight:600;color:var(--g8);margin-bottom:2px}
+.opt-desc{font-size:12px;color:var(--g4);line-height:1.4}
+
+/* ─── CHIPS ─── */
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{display:inline-block;padding:8px 13px;border-radius:20px;border:1.5px solid var(--g2);background:var(--w);color:var(--g6);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;user-select:none}
+.chip.on{border:2px solid var(--p);background:rgba(0,89,76,.06);color:var(--p);font-weight:600}
+
+/* ─── BUTTONS ─── */
+.btn{padding:13px 28px;border-radius:var(--radius);border:none;font-size:14px;font-weight:700;cursor:pointer;letter-spacing:.2px;transition:all .15s;width:100%;font-family:inherit}
+.btn:active{transform:scale(.98)}
+.btn-p{background:linear-gradient(135deg,var(--p),var(--pl));color:#fff;box-shadow:0 4px 16px rgba(0,89,76,.2)}
+.btn-p:disabled{opacity:.45;cursor:not-allowed}
+.btn-s{background:var(--w);color:var(--p);border:2px solid var(--p)}
+.btn-sm{padding:9px 16px;font-size:12.5px;width:auto}
+.btn-dn{background:var(--w);color:var(--dn);border:2px solid var(--dn)}
+.btn-row{display:flex;gap:10px;margin-top:4px}
+.btn-row .btn{flex:1}
+.btn-row .f2{flex:2}
+
+/* ─── BADGES ─── */
+.badge{display:inline-block;padding:3px 12px;border-radius:7px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.8px}
+.ba{background:var(--ca)}.bb{background:var(--cb)}.bc{background:var(--cc)}
+.badge-lg{padding:12px 32px;font-size:26px;letter-spacing:2px;border-radius:14px}
+
+/* ─── BARS ─── */
+.bar-track{height:6px;background:var(--g1);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.prog-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.prog-label{font-size:12px;color:var(--g4);white-space:nowrap}
+
+/* ─── RESULT ─── */
+.result-hero{text-align:center;padding:28px 20px;box-shadow:0 4px 24px rgba(0,0,0,.07)}
+.opp-card{background:var(--ow);border-radius:var(--radius);padding:14px 16px;border-1px solid var(--g2);margin-bottom:8px}
+.opp-flag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:600;margin:3px}
+.opp-hot{background:rgba(0,89,76,.1);color:var(--ca)}
+.opp-warm{background:rgba(212,168,67,.12);color:var(--cb)}
+.opp-cool{background:rgba(138,158,153,.1);color:var(--g6)}
+
+/* ─── DASHBOARD ─── */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.kpi{text-align:center;padding:14px 6px}
+.kpi-v{font-size:26px;font-weight:800}
+.kpi-l{font-size:10px;color:var(--g4);margin-top:2px}
+.tab-bar{display:flex;gap:3px;background:var(--w);border-radius:10px;padding:3px;box-shadow:0 1px 6px rgba(0,0,0,.04);margin-bottom:14px}
+.tab-btn{flex:1;padding:9px 6px;border-radius:8px;border:none;font-size:12px;font-weight:600;cursor:pointer;background:transparent;color:var(--g6);font-family:inherit}
+.tab-btn.on{background:var(--p);color:#fff}
+.lead-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:var(--radius);border:1px solid var(--g2);margin-bottom:7px;cursor:pointer;transition:all .12s;background:var(--w)}
+.lead-row:hover{border-color:var(--ac);box-shadow:0 2px 8px rgba(0,180,160,.08)}
+.lead-av{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;flex-shrink:0}
+.lead-info{flex:1;min-width:0}
+.lead-name{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lead-meta{font-size:11.5px;color:var(--g4);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.xt{width:100%;border-collapse:collapse;font-size:12.5px}
+table.xt th{padding:7px 10px;font-weight:600;border-bottom:2px solid var(--g2)}
+table.xt td{padding:7px 10px;border-bottom:1px solid var(--g1)}
+.confirm-box{margin-top:10px;padding:12px;border-radius:10px;background:#FFF5F5;border:1px solid rgba(192,57,43,.15)}
+.footer{text-align:center;padding:18px;font-size:10px;color:var(--g4);border-top:1px solid var(--g2)}
+
+@media(max-width:520px){.kpi-grid{grid-template-columns:repeat(2,1fr)}.row2{grid-template-columns:1fr}.h-user{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ════════════════════════════════════════════
+//  CONFIGURAÇÃO DE USUÁRIOS (edite aqui)
+// ════════════════════════════════════════════
+const USERS = [
+  { user:"admin",    pass:"admin2024",   nome:"Administrador",    role:"admin" },
+  { user:"gerente",  pass:"gerente2024", nome:"Gerente Comercial", role:"admin" },
+  { user:"suporte",  pass:"suporte2024", nome:"Suporte Comercial", role:"operador" },
+  { user:"vendas",   pass:"vendas2024",  nome:"Equipe de Vendas",  role:"operador" },
+  // Adicione mais usuários aqui seguindo o padrão acima
+];
+
+// ════════════════════════════════════════════
+//  DADOS DE REFERÊNCIA
+// ════════════════════════════════════════════
+const SEGMENTOS=["Alimentício","Cosméticos","Hospitalar","Embalagens","Farmacêutico","Saúde","Indústrias","Químico","Serviços","Outro"];
+const ANALISES=["Água","Alimentos","Shelf Life","Cosméticos","Ar","Embalagens descartáveis","Farmácia de manipulação","Endotoxinas","Máquinas e equipamentos","Microbiológicas","Físico-químicas","Estabilidade","Outro"];
+const ORIGENS=["Google","Indicação","Redes sociais","Evento/Feira","E-mail marketing","Site PróLab","WhatsApp","Telefone","Outro"];
+
+// ════════════════════════════════════════════
+//  PERGUNTAS DIAGNÓSTICAS (o coração do sistema)
+// ════════════════════════════════════════════
+const DIAG = [
+  { id:"volume", titulo:"Volume de amostras estimado",
+    sub:"Quantas amostras/mês o cliente pretende enviar?",
+    icon:"📦",
+    opcoes:[
+      {v:3, emoji:"🏭", titulo:"Alto volume", desc:"Mais de 50 amostras/mês — demanda contínua e recorrente", tags:["recorrente","alto-valor"]},
+      {v:2, emoji:"🏢", titulo:"Volume moderado", desc:"10 a 50 amostras/mês — demanda regular", tags:["regular"]},
+      {v:1, emoji:"🏠", titulo:"Baixo volume", desc:"Menos de 10 amostras/mês ou demanda pontual", tags:["pontual"]},
+    ],
+    peso:2,
+    insights:{3:"Alta recorrência = oportunidade de contrato mensal",2:"Potencial de crescimento com fidelização",1:"Trabalhar proposta de entrada para desenvolver"}
+  },
+  { id:"situacao", titulo:"Situação atual com laboratórios",
+    sub:"O cliente já trabalha com algum laboratório?",
+    icon:"🔍",
+    opcoes:[
+      {v:3, emoji:"😤", titulo:"Insatisfeito com lab atual", desc:"Problemas com prazo, qualidade ou atendimento — quer trocar", tags:["urgente","oportunidade","switch"]},
+      {v:3, emoji:"🆕", titulo:"Primeira vez contratando", desc:"Nunca trabalhou com laboratório terceirizado", tags:["educacao","longo-prazo"]},
+      {v:2, emoji:"🔄", titulo:"Quer segundo laboratório", desc:"Já tem lab, busca alternativa ou backup", tags:["backup","comparacao"]},
+      {v:1, emoji:"🔎", titulo:"Apenas pesquisando", desc:"Fase inicial, sem urgência definida", tags:["nutrir","frio"]},
+    ],
+    peso:1.5,
+    insights:{3:"Lead quente! Possível fechamento rápido. Investigar dores específicas.",2:"Posicionar diferenciais PróLab vs concorrência",1:"Incluir em nutrição. Recontatar em 30 dias."}
+  },
+  { id:"decisor", titulo:"Quem está nos procurando?",
+    sub:"Identifique o nível de decisão do contato",
+    icon:"👤",
+    opcoes:[
+      {v:3, emoji:"👑", titulo:"Diretor / Dono / C-Level", desc:"Tomador de decisão final — pode fechar sozinho", tags:["decisor","rapido"]},
+      {v:3, emoji:"🎯", titulo:"Gerente de Qualidade / Técnico", desc:"Influenciador-chave com poder de indicação direta", tags:["tecnico","influenciador"]},
+      {v:2, emoji:"📋", titulo:"Analista / Coordenador", desc:"Faz cotação, mas decisão passa por superior", tags:["cotacao","intermediario"]},
+      {v:1, emoji:"🛒", titulo:"Compras / Procurement", desc:"Foco em preço — decisão técnica já tomada por outro", tags:["preco","competitivo"]},
+    ],
+    peso:1.5,
+    insights:{3:"Decisão rápida possível! Focar em valor e benefícios.",2:"Identificar quem é o decisor final e tentar acesso.",1:"Lead de cotação — oferecer proposta competitiva."}
+  },
+  { id:"prazo", titulo:"Quando pretende iniciar?",
+    sub:"Qual a urgência do cliente para começar?",
+    icon:"⏰",
+    opcoes:[
+      {v:3, emoji:"🔥", titulo:"Imediato — esta semana", desc:"Urgência alta — precisa de resultados rápido", tags:["urgente","quente"]},
+      {v:2, emoji:"📅", titulo:"Próximas 2-4 semanas", desc:"Tem projeto em andamento, prazo definido", tags:["ativo","pipeline"]},
+      {v:2, emoji:"📆", titulo:"1 a 3 meses", desc:"Planejando, sem pressa mas com intenção", tags:["planejamento"]},
+      {v:1, emoji:"🕐", titulo:"Sem prazo definido", desc:"Levantamento inicial, sem projeto concreto", tags:["frio","nutrir"]},
+    ],
+    peso:2,
+    insights:{3:"PRIORIDADE! Responder em até 2h. Oferecer atendimento express.",2:"Manter contato ativo. Enviar proposta em 24h.",1:"Registrar e nutrir. Pode amadurecer."}
+  },
+  { id:"regulatorio", titulo:"Exigências regulatórias",
+    sub:"O cliente tem requisitos de certificação ou regulamentação?",
+    icon:"📜",
+    opcoes:[
+      {v:3, emoji:"✅", titulo:"Exigências rigorosas", desc:"ANVISA, ISO 17025, MAPA, FDA — precisa de lab acreditado", tags:["acreditado","diferencial","alto-valor"]},
+      {v:2, emoji:"📝", titulo:"Em processo de adequação", desc:"Buscando certificação ou atendendo auditoria", tags:["oportunidade","consultoria"]},
+      {v:2, emoji:"👥", titulo:"Exigido por cliente deles", desc:"Fornecedor que precisa atender requisito do comprador", tags:["cadeia","b2b"]},
+      {v:1, emoji:"❌", titulo:"Sem exigência formal", desc:"Faz por boa prática ou curiosidade", tags:["basico","educacao"]},
+    ],
+    peso:1,
+    insights:{3:"Nosso diferencial máximo! Destacar acreditações ISO 17025 e REBLAS.",2:"Oportunidade de consultoria + análises. Posicionar como parceiro.",1:"Educar sobre importância da conformidade."}
+  },
+  { id:"orcamento", titulo:"Percepção sobre investimento",
+    sub:"Como o cliente reagiu ao falar de valores/investimento?",
+    icon:"💰",
+    opcoes:[
+      {v:3, emoji:"💎", titulo:"Valoriza qualidade sobre preço", desc:"Entende que acreditação e confiabilidade têm custo", tags:["qualidade","alto-valor","margem"]},
+      {v:2, emoji:"⚖️", titulo:"Busca custo-benefício", desc:"Compara preços mas aceita pagar por diferencial", tags:["negociacao","comparativo"]},
+      {v:1, emoji:"💲", titulo:"Foco total em preço", desc:"Quer o mais barato, difícil justificar valor agregado", tags:["preco","margem-baixa","commodity"]},
+    ],
+    peso:1.5,
+    insights:{3:"Cliente premium! Proposta com serviços completos e consultoria.",2:"Montar proposta com opções de pacotes (básico/completo).",1:"Oferecer pacote entrada. Se insistir em preço, avaliar viabilidade."}
+  },
+];
+
+// ════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════
+let S = {
+  auth: null, // { user, nome, role }
+  loginError: "",
+  view: "form", // form | dash
+  step: 0, // 0=info, 1=diag, 2=result
+  info: {nomeContato:"",cargo:"",empresa:"",telefone:"",email:"",segmento:"",outroSeg:"",analises:[],origem:"",obs:""},
+  diag: {}, // { questionId: optionValue }
+  diagTags: [], // collected tags
+  saved: false,
+  leads: [],
+  dashTab: "resumo",
+  detail: null,
+  confirmDel: null,
+  copied: false,
+};
+
+function loadLeads(){try{return JSON.parse(localStorage.getItem("prolab-leads-v2"))||[];}catch{return[];}}
+function saveLeads(l){try{localStorage.setItem("prolab-leads-v2",JSON.stringify(l));}catch(e){console.error(e);}}
+S.leads=loadLeads();
+
+// ═══ CALC ENGINE ═══
+function calcResult(diag){
+  let tp=0,tw=0,allTags=[];
+  DIAG.forEach(q=>{
+    const chosen=diag[q.id];
+    if(chosen!==undefined){
+      const opt=q.opcoes.find(o=>o.v===chosen && o===q.opcoes.find(x=>x===diag[q.id+"_opt"])) || q.opcoes.find(o=>o.v===chosen);
+      tp+=chosen*q.peso; tw+=q.peso*3;
+      const selOpt = diag[q.id+"_opt"];
+      if(selOpt && selOpt.tags) allTags.push(...selOpt.tags);
+    }
+  });
+  const pct=tw>0?(tp/tw)*100:0;
+  const media=tw>0?(tp/(tw/3)):0;
+  let cat="C";
+  if(pct>=75)cat="A"; else if(pct>=50)cat="B";
+  return {media:media.toFixed(2),cat,pct:Math.round(pct),tags:[...new Set(allTags)]};
+}
+
+function getOpportunities(info,diag,result){
+  const opps=[];
+  // Smart opportunity detection
+  const tags=result.tags||[];
+  if(tags.includes("switch")) opps.push({type:"hot",icon:"🔥",text:"LEAD QUENTE — Insatisfeito com lab atual. Atacar dores específicas!"});
+  if(tags.includes("urgente")) opps.push({type:"hot",icon:"⚡",text:"URGÊNCIA — Precisa de resposta imediata. Priorizar atendimento!"});
+  if(tags.includes("acreditado")) opps.push({type:"hot",icon:"🏆",text:"DIFERENCIAL — Precisa de lab acreditado. Destacar ISO 17025 e REBLAS!"});
+  if(tags.includes("consultoria")) opps.push({type:"warm",icon:"💡",text:"OPORTUNIDADE — Em adequação regulatória. Oferecer consultoria + análises."});
+  if(tags.includes("cadeia")) opps.push({type:"warm",icon:"🔗",text:"CADEIA B2B — Exigência vem do cliente dele. Possível acesso a empresa maior."});
+  if(tags.includes("alto-valor")&&tags.includes("recorrente")) opps.push({type:"hot",icon:"💎",text:"CONTA PREMIUM — Alto volume + valoriza qualidade. Proposta VIP!"});
+  if(info.analises.length>=3) opps.push({type:"warm",icon:"📊",text:`CROSS-SELL — Interesse em ${info.analises.length} tipos de análise. Proposta integrada.`});
+  // Segment-specific
+  const seg=info.segmento;
+  if((seg==="Alimentício"||seg==="Cosméticos"||seg==="Farmacêutico")&&!info.analises.includes("Estabilidade"))
+    opps.push({type:"warm",icon:"🧪",text:`UP-SELL — Segmento ${seg} geralmente precisa de Estudos de Estabilidade.`});
+  if((seg==="Hospitalar"||seg==="Saúde")&&!info.analises.includes("Ar"))
+    opps.push({type:"cool",icon:"💨",text:"SUGESTÃO — Segmento Hospitalar/Saúde costuma precisar de análise de Ar."});
+  if(tags.includes("educacao")) opps.push({type:"cool",icon:"📚",text:"EDUCAÇÃO — Lead precisa entender regulamentações. Enviar conteúdos."});
+  if(tags.includes("longo-prazo")) opps.push({type:"warm",icon:"🌱",text:"DESENVOLVIMENTO — Primeira vez com lab. Oportunidade de fidelizar desde o início."});
+  if(opps.length===0) opps.push({type:"cool",icon:"📋",text:"Sem sinais específicos detectados. Seguir fluxo padrão de atendimento."});
+  return opps;
+}
+
+// ═══ HELPERS ═══
+function esc(s){const d=document.createElement("div");d.textContent=s||"";return d.innerHTML;}
+function fD(iso){try{return new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});}catch{return iso;}}
+function fS(iso){try{return new Date(iso).toLocaleDateString("pt-BR",{day:"2-digit",month:"short"});}catch{return iso;}}
+function sortD(o){return Object.entries(o).sort((a,b)=>b[1]-a[1]);}
+function maxV(o){return Math.max(...Object.values(o),1);}
+function bar(pct,col){return `<div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div>`;}
+function bdg(cat,sm){return `<span class="badge ${sm?"":""}  b${cat.toLowerCase()}">POTENCIAL ${cat}</span>`;}
+
+function canNext(){const i=S.info;return i.nomeContato&&i.empresa&&i.segmento&&i.analises.length>0;}
+function allDiag(){return DIAG.every(q=>S.diag[q.id]!==undefined);}
+
+// ═══ RENDER ═══
+function R(){document.getElementById("app").innerHTML=S.auth?renderApp():renderLogin();bind();}
+
+function renderLogin(){
+  return `<div class="login-wrap"><div class="login-card">
+    <div class="login-logo">🧪</div>
+    <div class="login-title">PróLab Biotecnologia</div>
+    <div class="login-sub">Sistema de Triagem de Leads — Acesso restrito</div>
+    <div class="login-field"><label>Usuário</label><input id="l-user" placeholder="Digite seu usuário" autocomplete="username"/></div>
+    <div class="login-field"><label>Senha</label><input id="l-pass" type="password" placeholder="Digite sua senha" autocomplete="current-password"/></div>
+    <div class="login-error" id="l-err">${esc(S.loginError)}</div>
+    <button class="btn btn-p" id="btn-login">Entrar</button>
+    <div style="margin-top:20px;font-size:11px;color:var(--g4);line-height:1.6">
+      Acesso padrão:<br>
+      <strong>Gestão:</strong> admin / admin2024<br>
+      <strong>Suporte:</strong> suporte / suporte2024
+    </div>
+  </div></div>`;
+}
+
+function renderApp(){
+  const isAdmin=S.auth.role==="admin";
+  return renderHeader(isAdmin)+`<div class="container">${
+    S.view==="form"?renderForm():
+    S.view==="dash"&&isAdmin?renderDash():
+    renderForm()
+  }</div>`+`<div class="footer">PróLab Biotecnologia — Segurança Microbiológica e Físico-Química<br>R. Ângelo Máglio, 65 - Vila Yara, Osasco - SP • (11) 3685-4003</div>`;
+}
+
+function renderHeader(isAdmin){
+  return `<div class="header"><div class="header-inner">
+    <div class="h-logo"><div class="h-icon">🧪</div><div><div class="h-title">PróLab</div><div class="h-sub">Triagem de Leads</div></div></div>
+    <div class="h-right">
+      <div class="h-user"><strong>${esc(S.auth.nome)}</strong>${S.auth.role==="admin"?"Gestão":"Operador"}</div>
+      <button class="nav-btn ${S.view==="form"?"on":""}" data-v="form">📝</button>
+      ${isAdmin?`<button class="nav-btn ${S.view==="dash"?"on":""}" data-v="dash">📊</button>`:""}
+      <button class="nav-btn logout" id="btn-logout">↩</button>
+    </div>
+  </div></div>`;
+}
+
+// ─── FORM ───
+function renderForm(){
+  if(S.saved) return renderSaved();
+  if(S.step===0) return renderStep0();
+  if(S.step===1) return renderStep1();
+  if(S.step===2) return renderStep2();
+}
+
+function renderStep0(){
+  const i=S.info;
+  return `
+  <div class="card-tip"><div class="card-tip-title">📋 Cadastro Rápido do Lead</div><div class="card-tip-desc">Preencha apenas o essencial. Na próxima etapa, perguntas inteligentes vão revelar o real potencial.</div></div>
+  <div class="card"><div class="section-title">Dados do Contato</div>
+    <div class="row2"><div class="fld"><label class="lbl">Nome <span class="req">*</span></label><input class="inp" data-f="nomeContato" placeholder="Nome do contato" value="${esc(i.nomeContato)}"/></div><div class="fld"><label class="lbl">Cargo</label><input class="inp" data-f="cargo" placeholder="Ex: Ger. Qualidade" value="${esc(i.cargo)}"/></div></div>
+    <div class="fld"><label class="lbl">Empresa <span class="req">*</span></label><input class="inp" data-f="empresa" placeholder="Nome da empresa" value="${esc(i.empresa)}"/></div>
+    <div class="row2"><div class="fld"><label class="lbl">Telefone</label><input class="inp" data-f="telefone" placeholder="(11) 99999-0000" value="${esc(i.telefone)}"/></div><div class="fld"><label class="lbl">E-mail</label><input class="inp" data-f="email" placeholder="email@empresa.com" value="${esc(i.email)}"/></div></div>
+  </div>
+  <div class="card"><div class="section-title">Segmento <span class="req">*</span></div>
+    <div class="chips">${SEGMENTOS.map(s=>`<div class="chip ${i.segmento===s?"on":""}" data-seg="${esc(s)}">${esc(s)}</div>`).join("")}</div>
+  </div>
+  <div class="card"><div class="section-title">Análises de Interesse <span class="req">*</span></div>
+    <div class="chips">${ANALISES.map(a=>`<div class="chip ${i.analises.includes(a)?"on":""}" data-ana="${esc(a)}">${esc(a)}</div>`).join("")}</div>
+  </div>
+  <div class="card"><div class="section-title">Adicional</div>
+    <div class="row2"><div class="fld"><label class="lbl">Origem</label><select class="inp" data-f="origem"><option value="">Selecione...</option>${ORIGENS.map(o=>`<option ${i.origem===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div><div class="fld"><label class="lbl">Obs rápida</label><input class="inp" data-f="obs" placeholder="Algo relevante..." value="${esc(i.obs)}"/></div></div>
+  </div>
+  <button class="btn btn-p" id="go1" ${canNext()?"":"disabled"}>Iniciar Diagnóstico →</button>`;
+}
+
+function renderStep1(){
+  const answered=Object.keys(S.diag).filter(k=>!k.includes("_opt")).length;
+  const total=DIAG.length;
+  return `
+  <div class="card-tip"><div class="card-tip-title">🔍 Diagnóstico Investigativo — ${esc(S.info.empresa)}</div><div class="card-tip-desc">Responda com base na conversa com o lead. Cada resposta calibra automaticamente o potencial.</div></div>
+  <div class="prog-row"><span class="prog-label">${answered}/${total}</span><div class="bar-track" style="flex:1"><div class="bar-fill" style="width:${(answered/total)*100}%;background:linear-gradient(90deg,var(--p),var(--ac))"></div></div></div>
+  ${DIAG.map(q=>{
+    const sel=S.diag[q.id];
+    const selOpt=S.diag[q.id+"_opt"];
+    const answered=sel!==undefined;
+    return `<div class="card" style="border:1.5px solid ${answered?"var(--g2)":"rgba(0,180,160,.3)"}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:2px">
+        <span style="font-size:22px">${q.icon}</span>
+        <div><div style="font-size:14px;font-weight:700;color:var(--g8)">${q.titulo}${q.peso>1?`<span style="margin-left:6px;padding:2px 7px;border-radius:5px;background:rgba(212,168,67,.12);color:var(--go);font-size:10px;font-weight:700">PESO ${q.peso}x</span>`:""}</div>
+        <div style="font-size:12px;color:var(--g4)">${q.sub}</div></div>
+      </div>
+      <div class="opt-group" style="margin-top:10px">
+        ${q.opcoes.map((o,oi)=>{
+          const isSel=selOpt===o;
+          return `<div class="opt-card ${isSel?"sel":""}" data-qid="${q.id}" data-oi="${oi}" data-qv="${o.v}">
+            <div class="opt-emoji">${o.emoji}</div>
+            <div class="opt-text"><div class="opt-title">${o.titulo}</div><div class="opt-desc">${o.desc}</div></div>
+          </div>`;
+        }).join("")}
+      </div>
+      ${answered&&q.insights?`<div style="margin-top:10px;padding:10px 14px;border-radius:10px;background:rgba(0,180,160,.05);font-size:12px;color:var(--p);line-height:1.5">💡 <strong>Insight:</strong> ${q.insights[sel]}</div>`:""}
+    </div>`;
+  }).join("")}
+  <div class="btn-row"><button class="btn btn-s" id="back0">← Voltar</button><button class="btn btn-p f2" id="go2" ${allDiag()?"":"disabled"}>Ver Resultado →</button></div>`;
+}
+
+function renderStep2(){
+  const r=calcResult(S.diag);
+  const opps=getOpportunities(S.info,S.diag,r);
+  const emoji=r.cat==="A"?"🔥":r.cat==="B"?"⚡":"📌";
+  const label=r.cat==="A"?"Alto Potencial":r.cat==="B"?"Médio Potencial":"Baixo Potencial";
+  const dir={A:{t:"→ Gerente Comercial",d:"Prioridade máxima. Agendar reunião em 24h. Proposta personalizada.",c:"var(--ca)"},B:{t:"→ Gerente / Vendedor Sênior",d:"Contato em 48h. Materiais + proposta com opções.",c:"var(--cb)"},C:{t:"→ Vendedor / Inside Sales",d:"Fluxo de nutrição. Conteúdos educativos. Reavaliar em 3 meses.",c:"var(--cc)"}}[r.cat];
+
+  return `
+  <div class="card result-hero">
+    <div style="font-size:11px;color:var(--g4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px">Diagnóstico Completo</div>
+    <div style="font-size:19px;font-weight:700;margin-bottom:2px">${esc(S.info.empresa)}</div>
+    <div style="font-size:12px;color:var(--g4);margin-bottom:14px">${esc(S.info.segmento)} • ${esc(S.info.nomeContato)}</div>
+    <div style="font-size:46px;margin-bottom:6px">${emoji}</div>
+    <div class="badge badge-lg b${r.cat.toLowerCase()}">POTENCIAL ${r.cat}</div>
+    <div style="margin-top:6px;color:var(--g6);font-size:14px">${label} — Score ${r.pct}%</div>
+    <div style="margin-top:12px;display:inline-block;padding:8px 20px;border-radius:10px;background:var(--ow);font-size:13px">Média: <strong>${r.media}</strong> / 3.00</div>
+  </div>
+
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:12px">🎯 Radar de Oportunidades</div>
+    ${opps.map(o=>`<div class="opp-flag opp-${o.type}">${o.icon} ${o.text}</div>`).join("")}
+  </div>
+
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:12px">📊 Detalhamento</div>
+    ${DIAG.map(q=>{
+      const v=S.diag[q.id]||0; const mx=3;
+      const bc=v===3?"var(--ca)":v===2?"var(--cb)":"var(--cc)";
+      const opt=S.diag[q.id+"_opt"];
+      return `<div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:3px"><span>${q.icon} ${q.titulo}${q.peso>1?` <span style="color:var(--go);font-size:10px">(${q.peso}x)</span>`:""}</span><span style="font-weight:700;color:${bc}">${opt?opt.titulo:v+"/3"}</span></div>
+        ${bar((v/mx)*100,bc)}
+      </div>`;
+    }).join("")}
+  </div>
+
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:4px">🚀 Direcionamento</div>
+    <div style="background:var(--ow);border-radius:var(--radius);padding:14px 16px;margin-top:8px;border:1px solid var(--g2)">
+      <div style="font-weight:700;color:${dir.c};margin-bottom:4px">${dir.t}</div>
+      <div style="font-size:13px;color:var(--g6);line-height:1.5">${dir.d}</div>
+    </div>
+  </div>
+
+  <div class="btn-row"><button class="btn btn-s" id="back1">← Editar</button><button class="btn btn-p f2" id="btn-save">💾 Salvar Triagem</button></div>`;
+}
+
+function renderSaved(){
+  const r=calcResult(S.diag);
+  return `<div style="display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding-top:36px">
+    <div style="font-size:56px">✅</div>
+    <div style="font-size:22px;font-weight:800;color:var(--p)">Triagem Salva!</div>
+    <div style="color:var(--g6);font-size:14px;max-width:380px;line-height:1.5">Lead <strong>${esc(S.info.empresa)}</strong> classificado como ${bdg(r.cat)} por <strong>${esc(S.auth.nome)}</strong>.</div>
+    <div class="btn-row" style="max-width:360px;width:100%;margin-top:8px"><button class="btn btn-s" id="btn-new">📝 Nova Triagem</button>${S.auth.role==="admin"?`<button class="btn btn-p" id="btn-go-dash">📊 Dashboard</button>`:""}</div>
+  </div>`;
+}
+
+// ─── DASHBOARD ───
+function renderDash(){
+  if(S.leads.length===0) return `<div style="text-align:center;padding:50px 20px"><div style="font-size:44px;margin-bottom:10px">📭</div><div style="font-size:17px;font-weight:700;margin-bottom:6px">Nenhuma triagem ainda</div><div style="font-size:13px;color:var(--g4)">Os dados aparecerão após a primeira triagem.</div><button class="btn btn-p" style="margin-top:16px;max-width:260px" id="btn-new">📝 Iniciar</button></div>`;
+  if(S.detail) return renderDetail();
+  const st=getStats();
+  return `
+  <div class="tab-bar">${[{k:"resumo",l:"📈 Resumo"},{k:"opp",l:"🎯 Oportunidades"},{k:"leads",l:"👥 Leads"}].map(t=>`<button class="tab-btn ${S.dashTab===t.k?"on":""}" data-dt="${t.k}">${t.l}</button>`).join("")}</div>
+  ${S.dashTab==="resumo"?renderDashResumo(st):S.dashTab==="opp"?renderDashOpp(st):renderDashLeads(st)}`;
+}
+
+function getStats(){
+  const L=S.leads,t=L.length;
+  const bc={A:0,B:0,C:0};L.forEach(l=>bc[l.resultado.cat]++);
+  const bs={};L.forEach(l=>{bs[l.info.segmento]=(bs[l.info.segmento]||0)+1;});
+  const bo={};L.forEach(l=>{if(l.info.origem)bo[l.info.origem]=(bo[l.info.origem]||0)+1;});
+  const ba={};L.forEach(l=>l.info.analises.forEach(a=>{ba[a]=(ba[a]||0)+1;}));
+  const bu={};L.forEach(l=>{const u=l.operador||"?";bu[u]=(bu[u]||0)+1;});
+  return{t,bc,bs,bo,ba,bu};
+}
+
+function renderDashResumo(st){
+  const pA=Math.round((st.bc.A/st.t)*100),pB=Math.round((st.bc.B/st.t)*100),pC=Math.round((st.bc.C/st.t)*100);
+  return `
+  <div class="kpi-grid">${[{l:"Total",v:st.t,c:"var(--p)",i:"📋"},{l:"Potencial A",v:st.bc.A,c:"var(--ca)",i:"🔥"},{l:"Potencial B",v:st.bc.B,c:"var(--cb)",i:"⚡"},{l:"Potencial C",v:st.bc.C,c:"var(--cc)",i:"📌"}].map(k=>`<div class="card kpi"><div style="font-size:18px">${k.i}</div><div class="kpi-v" style="color:${k.c}">${k.v}</div><div class="kpi-l">${k.l}</div></div>`).join("")}</div>
+  <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Distribuição por Potencial</div>
+    <div style="display:flex;border-radius:8px;overflow:hidden;height:28px;margin-bottom:8px">
+      ${st.bc.A?`<div style="width:${pA}%;background:var(--ca);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">${pA>=10?pA+"%":""}</div>`:""}
+      ${st.bc.B?`<div style="width:${pB}%;background:var(--cb);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">${pB>=10?pB+"%":""}</div>`:""}
+      ${st.bc.C?`<div style="width:${pC}%;background:var(--cc);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700">${pC>=10?pC+"%":""}</div>`:""}
+    </div>
+    <div style="display:flex;justify-content:center;gap:16px;font-size:11px;color:var(--g6)">${[{k:"A",c:"var(--ca)"},{k:"B",c:"var(--cb)"},{k:"C",c:"var(--cc)"}].map(x=>`<div><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:${x.c};margin-right:4px;vertical-align:middle"></span>${x.k}: ${st.bc[x.k]}</div>`).join("")}</div>
+  </div>
+  <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px">🏭 Top Segmentos</div>${sortD(st.bs).slice(0,6).map(([k,v])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:2px"><span>${esc(k)}</span><span style="font-weight:700;color:var(--p)">${v}</span></div>${bar((v/maxV(st.bs))*100,"var(--p)")}</div>`).join("")}</div>
+  <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px">📡 Origens</div>${sortD(st.bo).length?sortD(st.bo).slice(0,6).map(([k,v])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:2px"><span>${esc(k)}</span><span style="font-weight:700;color:var(--ac)">${v}</span></div>${bar((v/maxV(st.bo))*100,"var(--ac)")}</div>`).join(""):`<div style="font-size:12px;color:var(--g4)">Sem dados</div>`}</div>
+  <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px">👤 Triagens por Operador</div>${sortD(st.bu).map(([k,v])=>`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:2px"><span>${esc(k)}</span><span style="font-weight:700;color:var(--p)">${v}</span></div>${bar((v/maxV(st.bu))*100,"var(--p)")}</div>`).join("")}</div>`;
+}
+
+function renderDashOpp(st){
+  return `
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:4px">🔬 Análises Mais Demandadas</div><div style="font-size:12px;color:var(--g4);margin-bottom:14px">Onde está a maior procura</div>
+    ${sortD(st.ba).map(([k,v],i)=>`<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:24px;height:24px;border-radius:6px;background:${i<3?"var(--p)":"rgba(0,89,76,.12)"};color:${i<3?"#fff":"var(--p)"};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0">${i+1}</div><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:2px"><span style="font-weight:${i<3?600:400}">${esc(k)}</span><span style="font-weight:700;color:var(--p)">${v}</span></div>${bar((v/maxV(st.ba))*100,i<3?"var(--p)":"var(--ac)")}</div></div>`).join("")}
+  </div>
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:12px">🔎 Segmento × Potencial</div>
+    <div style="overflow-x:auto"><table class="xt"><thead><tr><th style="text-align:left">Segmento</th><th style="color:var(--ca)">A</th><th style="color:var(--cb)">B</th><th style="color:var(--cc)">C</th><th>Total</th></tr></thead><tbody>
+    ${sortD(st.bs).map(([seg])=>{const sl=S.leads.filter(l=>l.info.segmento===seg);const a=sl.filter(l=>l.resultado.cat==="A").length,b=sl.filter(l=>l.resultado.cat==="B").length,c=sl.filter(l=>l.resultado.cat==="C").length;return`<tr><td style="font-weight:500">${esc(seg)}</td><td style="font-weight:600;color:${a?"var(--ca)":"var(--g2)"}">${a||"–"}</td><td style="font-weight:600;color:${b?"var(--cb)":"var(--g2)"}">${b||"–"}</td><td style="font-weight:600;color:${c?"var(--cc)":"var(--g2)"}">${c||"–"}</td><td style="font-weight:700;color:var(--p)">${sl.length}</td></tr>`;}).join("")}
+    </tbody></table></div>
+  </div>
+  <div class="card"><div style="font-size:14px;font-weight:700;margin-bottom:12px">🔥 Leads Quentes — Ação Imediata</div>
+    ${S.leads.filter(l=>l.resultado.cat==="A").length?S.leads.filter(l=>l.resultado.cat==="A").slice(0,8).map(l=>`<div class="lead-row" data-lid="${l.id}"><div class="lead-av" style="background:rgba(0,89,76,.1);color:var(--ca)">A</div><div class="lead-info"><div class="lead-name">${esc(l.info.empresa)}</div><div class="lead-meta">${esc(l.info.nomeContato)} • ${esc(l.info.segmento)} • ${fS(l.timestamp)}</div></div><div style="color:var(--g4);font-size:16px">›</div></div>`).join(""):`<div style="font-size:12.5px;color:var(--g4);padding:10px">Nenhum lead Potencial A registrado ainda.</div>`}
+  </div>`;
+}
+
+function renderDashLeads(st){
+  return `
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-size:14px;font-weight:700">👥 Todos os Leads (${S.leads.length})</div><button class="btn btn-p btn-sm" id="btn-new">+ Novo</button></div>
+    ${S.leads.map(l=>`<div class="lead-row" data-lid="${l.id}"><div class="lead-av" style="background:${l.resultado.cat==="A"?"rgba(0,89,76,.1)":l.resultado.cat==="B"?"rgba(212,168,67,.1)":"rgba(184,92,56,.1)"};color:${l.resultado.cat==="A"?"var(--ca)":l.resultado.cat==="B"?"var(--cb)":"var(--cc)"}">${l.resultado.cat}</div><div class="lead-info"><div class="lead-name">${esc(l.info.empresa)}</div><div class="lead-meta">${esc(l.info.nomeContato)} • ${esc(l.info.segmento)} • ${fS(l.timestamp)} • ${esc(l.operador||"?")}</div></div>${bdg(l.resultado.cat,true)}<div style="color:var(--g4);font-size:16px">›</div></div>`).join("")}
+  </div>
+  <div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:8px">📥 Exportar</div><button class="btn btn-s" id="btn-export">📥 Exportar CSV</button></div>
+  <div class="card" style="border:1px solid rgba(192,57,43,.1)"><div style="font-size:13px;font-weight:700;color:var(--dn);margin-bottom:6px">⚠️ Limpar Dados</div>
+    ${S.confirmDel==="all"?`<div class="confirm-box"><div style="font-size:12.5px;color:var(--dn);font-weight:600;margin-bottom:8px">Apagar TODOS os leads?</div><div style="display:flex;gap:8px"><button class="btn btn-s btn-sm" id="cancel-del">Cancelar</button><button class="btn btn-sm" style="background:var(--dn);color:#fff;border:none" id="confirm-del-all">Confirmar</button></div></div>`:`<button class="btn btn-dn btn-sm" id="btn-del-all">🗑 Limpar Tudo</button>`}
+  </div>`;
+}
+
+function renderDetail(){
+  const l=S.detail,r=l.resultado;
+  const opps=getOpportunities(l.info,l.diag||{},r);
+  return `
+  <button class="btn btn-s btn-sm" style="margin-bottom:14px" id="back-dash">← Voltar</button>
+  <div class="card" style="padding:22px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <div><div style="font-size:18px;font-weight:700;margin-bottom:3px">${esc(l.info.empresa)}</div><div style="font-size:12px;color:var(--g4)">${esc(l.info.nomeContato)}${l.info.cargo?" — "+esc(l.info.cargo):""} • ${fD(l.timestamp)}<br>Operador: <strong>${esc(l.operador||"?")}</strong></div></div>
+      ${bdg(r.cat)}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12.5px;color:var(--g6);line-height:1.7;margin-bottom:14px">
+      <div><strong>Segmento:</strong> ${esc(l.info.segmento)}</div><div><strong>Score:</strong> ${r.pct}% (${r.media})</div>
+      ${l.info.telefone?`<div><strong>Tel:</strong> ${esc(l.info.telefone)}</div>`:""}${l.info.email?`<div><strong>E-mail:</strong> ${esc(l.info.email)}</div>`:""}
+      <div style="grid-column:1/-1"><strong>Análises:</strong> ${esc(l.info.analises.join(", "))}</div>
+      ${l.info.origem?`<div><strong>Origem:</strong> ${esc(l.info.origem)}</div>`:""}${l.info.obs?`<div style="grid-column:1/-1"><strong>Obs:</strong> ${esc(l.info.obs)}</div>`:""}
+    </div>
+    ${l.diag?`<div style="font-size:13px;font-weight:700;margin:12px 0 8px">Diagnóstico</div>${DIAG.map(q=>{const v=l.diag[q.id]||0;const bc=v===3?"var(--ca)":v===2?"var(--cb)":"var(--cc)";const opt=l.diag[q.id+"_opt"];return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px"><span>${q.icon} ${q.titulo}</span><span style="font-weight:600;color:${bc}">${opt?opt.titulo:v+"/3"}</span></div>${bar((v/3)*100,bc)}</div>`;}).join("")}`:""}
+    <div style="font-size:13px;font-weight:700;margin:14px 0 8px">🎯 Oportunidades</div>
+    ${opps.map(o=>`<div class="opp-flag opp-${o.type}">${o.icon} ${o.text}</div>`).join("")}
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn btn-s btn-sm" id="btn-copy">${S.copied?"✅ Copiado!":"📋 Copiar"}</button>
+      <button class="btn btn-dn btn-sm" id="btn-del-one">🗑 Excluir</button>
+    </div>
+    ${S.confirmDel===l.id?`<div class="confirm-box"><div style="font-size:12.5px;color:var(--dn);font-weight:600;margin-bottom:8px">Excluir este lead?</div><div style="display:flex;gap:8px"><button class="btn btn-s btn-sm" id="cancel-del">Cancelar</button><button class="btn btn-sm" style="background:var(--dn);color:#fff;border:none" id="confirm-del-one">Confirmar</button></div></div>`:""}
+  </div>`;
+}
+
+// ═══ EVENTS ═══
+function bind(){
+  // Login
+  const bl=document.getElementById("btn-login");
+  if(bl) bl.onclick=()=>{
+    const u=document.getElementById("l-user").value.trim().toLowerCase();
+    const p=document.getElementById("l-pass").value;
+    const found=USERS.find(x=>x.user===u&&x.pass===p);
+    if(found){S.auth={user:found.user,nome:found.nome,role:found.role};S.loginError="";R();}
+    else{S.loginError="Usuário ou senha incorretos";R();}
+  };
+  // Enter on login
+  document.querySelectorAll("#l-user,#l-pass").forEach(el=>{if(el)el.onkeydown=e=>{if(e.key==="Enter"){const b=document.getElementById("btn-login");if(b)b.click();}};});
+
+  // Nav
+  document.querySelectorAll("[data-v]").forEach(el=>el.onclick=()=>{S.view=el.dataset.v;S.detail=null;R();window.scrollTo({top:0,behavior:"smooth"});});
+  const lo=document.getElementById("btn-logout");if(lo)lo.onclick=()=>{S.auth=null;S.view="form";S.step=0;S.saved=false;R();};
+
+  // Form inputs
+  document.querySelectorAll("[data-f]").forEach(el=>{el.oninput=()=>{S.info[el.dataset.f]=el.value;};el.onchange=()=>{S.info[el.dataset.f]=el.value;};});
+  document.querySelectorAll("[data-seg]").forEach(el=>el.onclick=()=>{S.info.segmento=el.dataset.seg;R();});
+  document.querySelectorAll("[data-ana]").forEach(el=>el.onclick=()=>{const a=el.dataset.ana;S.info.analises=S.info.analises.includes(a)?S.info.analises.filter(x=>x!==a):[...S.info.analises,a];R();});
+
+  // Diagnostic
+  document.querySelectorAll("[data-qid]").forEach(el=>el.onclick=()=>{
+    const qid=el.dataset.qid, oi=parseInt(el.dataset.oi), v=parseInt(el.dataset.qv);
+    const q=DIAG.find(x=>x.id===qid);
+    S.diag[qid]=v;
+    S.diag[qid+"_opt"]=q.opcoes[oi];
+    R();
+  });
+
+  // Nav buttons
+  const b=(id,fn)=>{const e=document.getElementById(id);if(e)e.onclick=fn;};
+  b("go1",()=>{if(canNext()){S.step=1;R();window.scrollTo({top:0,behavior:"smooth"});}});
+  b("go2",()=>{if(allDiag()){S.step=2;R();window.scrollTo({top:0,behavior:"smooth"});}});
+  b("back0",()=>{S.step=0;R();window.scrollTo({top:0,behavior:"smooth"});});
+  b("back1",()=>{S.step=1;R();window.scrollTo({top:0,behavior:"smooth"});});
+
+  b("btn-save",()=>{
+    const r=calcResult(S.diag);
+    const lead={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),timestamp:new Date().toISOString(),operador:S.auth.nome,
+      info:{...S.info,segmento:S.info.segmento==="Outro"?(S.info.outroSeg||"Outro"):S.info.segmento},
+      diag:{...S.diag},scores:{},resultado:r};
+    // Convert diag to legacy scores
+    DIAG.forEach(q=>{lead.scores[q.id]=S.diag[q.id]||0;});
+    S.leads=[lead,...S.leads];saveLeads(S.leads);S.saved=true;R();window.scrollTo({top:0,behavior:"smooth"});
+  });
+
+  b("btn-new",()=>{S.step=0;S.saved=false;S.info={nomeContato:"",cargo:"",empresa:"",telefone:"",email:"",segmento:"",outroSeg:"",analises:[],origem:"",obs:""};S.diag={};S.view="form";R();});
+  b("btn-new-from-dash",()=>{S.view="form";S.step=0;S.saved=false;S.info={nomeContato:"",cargo:"",empresa:"",telefone:"",email:"",segmento:"",outroSeg:"",analises:[],origem:"",obs:""};S.diag={};R();});
+  b("btn-go-dash",()=>{S.view="dash";S.step=0;S.saved=false;S.info={nomeContato:"",cargo:"",empresa:"",telefone:"",email:"",segmento:"",outroSeg:"",analises:[],origem:"",obs:""};S.diag={};R();});
+
+  // Dash tabs
+  document.querySelectorAll("[data-dt]").forEach(el=>el.onclick=()=>{S.dashTab=el.dataset.dt;R();});
+  document.querySelectorAll("[data-lid]").forEach(el=>el.onclick=()=>{S.detail=S.leads.find(l=>l.id===el.dataset.lid);S.confirmDel=null;R();window.scrollTo({top:0,behavior:"smooth"});});
+  b("back-dash",()=>{S.detail=null;R();});
+
+  b("btn-copy",()=>{
+    const l=S.detail;if(!l)return;
+    const r=l.resultado;const opps=getOpportunities(l.info,l.diag||{},r);
+    const lines=[`═══ TRIAGEM PróLab ═══`,`Data: ${fD(l.timestamp)}`,`Operador: ${l.operador||"?"}`,``,`▸ LEAD`,`  ${l.info.nomeContato}${l.info.cargo?" — "+l.info.cargo:""}`,`  ${l.info.empresa}`,l.info.telefone?`  Tel: ${l.info.telefone}`:null,l.info.email?`  E-mail: ${l.info.email}`:null,`  Segmento: ${l.info.segmento}`,`  Análises: ${l.info.analises.join(", ")}`,l.info.origem?`  Origem: ${l.info.origem}`:null,``,`▸ RESULTADO: POTENCIAL ${r.cat} (Score ${r.pct}% | Média ${r.media})`,``,`▸ OPORTUNIDADES`,...opps.map(o=>`  ${o.icon} ${o.text}`)].filter(Boolean);
+    navigator.clipboard.writeText(lines.join("\n"));S.copied=true;R();setTimeout(()=>{S.copied=false;R();},2500);
+  });
+
+  b("btn-del-one",()=>{S.confirmDel=S.detail.id;R();});
+  b("cancel-del",()=>{S.confirmDel=null;R();});
+  b("confirm-del-one",()=>{S.leads=S.leads.filter(l=>l.id!==S.detail.id);saveLeads(S.leads);S.detail=null;S.confirmDel=null;R();});
+  b("btn-del-all",()=>{S.confirmDel="all";R();});
+  b("confirm-del-all",()=>{S.leads=[];saveLeads([]);S.confirmDel=null;R();});
+
+  b("btn-export",()=>{
+    const h="Data,Operador,Empresa,Contato,Cargo,Telefone,Email,Segmento,Análises,Origem,Obs,Potencial,Score%,Média";
+    const rows=S.leads.map(l=>[`"${fD(l.timestamp)}"`,`"${l.operador||""}"`,`"${l.info.empresa}"`,`"${l.info.nomeContato}"`,`"${l.info.cargo||""}"`,l.info.telefone||"",l.info.email||"",`"${l.info.segmento}"`,`"${l.info.analises.join("; ")}"`,`"${l.info.origem||""}"`,`"${(l.info.obs||"").replace(/"/g,"'")}"`,l.resultado.cat,l.resultado.pct||"",l.resultado.media].join(","));
+    const csv="\uFEFF"+[h,...rows].join("\n");
+    const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download=`prolab-leads-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+  });
+}
+
+// ═══ INIT ═══
+R();
+</script>
+</body>
+</html>
